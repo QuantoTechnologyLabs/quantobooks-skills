@@ -11,7 +11,7 @@ A thin but high-value wrapper around Quanto's knowledge base. Users want to find
 
 **The flow is always the same: search first, then drill in.**
 
-1. **Search** by meaning with `quanto_knowledge_base_search`. One call covers everything ingested for the client — uploaded documents, Google Drive files, firm-wide SOPs, Karbon notes/work items/profiles, and Notion pages including auto-detected meeting notes — across both client and firm scope. This is the front door for essentially every request, *including* "what do we know about this client" and "what did we discuss with them" questions. Don't start by guessing file names.
+1. **Search** by meaning with `quanto_knowledge_base_search`. One call covers everything ingested for the client — uploaded documents, Google Drive and OneDrive & SharePoint files, firm-wide SOPs, Karbon notes/work items/profiles, and Notion pages including auto-detected meeting notes — across both client and firm scope. This is the front door for essentially every request, *including* "what do we know about this client" and "what did we discuss with them" questions. Don't start by guessing file names.
 2. **Drill in** using the metadata on each hit. Every result carries the `document_id` (and `chunk_index`) of the chunk that matched, so when the user wants more than the snippet you fetch the full document it came from with `quanto_document_get` / `quanto_firm_document_get` / `karbon_*_get` / `notion_page_get`.
 
 `quanto_document_query` is the *secondary* tool — for browsing by name/category or confirming what's ingested — not the place to start.
@@ -36,7 +36,7 @@ Each result is the chunk that matched, with:
 
 - **`content`** — the snippet itself. Often this already answers the question; lead with the best one or two.
 - **`doc_type`** — `sop` (client document), `firm_sop` (firm-wide standard), `karbon_*` (practice-management), `notion_page` (Notion workspace page), or `notion_meeting_note` (auto-detected meeting note — client-mapped or firm-wide; pass `doc_types: ["notion_meeting_note"]` to search just meetings).
-- **`source`** — `upload`, `google_drive`, or `notion`.
+- **`source`** — `upload`, `google_drive`, `onedrive`, or `notion`.
 - **`document_id`** (sop / firm_sop / notion_*) or **`external_id`**/**`notion_id`** (karbon / notion) — the handle for Step 3.
 - **`chunk_index`** and **`score`** — where in the document the snippet came from, and how strong the match is.
 
@@ -79,7 +79,7 @@ If `quanto_knowledge_base_search` returns nothing useful:
 2. Browse with `quanto_document_query` (filter `has_text=true` to list only readable copies), and check firm scope with `quanto_firm_document_query`.
 3. Only after those come up empty, tell the user it isn't ingested and point them at the original source.
 
-A row with `status=uploading` / `processing` and null `md_text` is a failed or in-flight upload, **not** missing content — the readable copy (often a Google Drive ingest of the same file) is what search returns. Trust search over a stuck metadata row.
+A row with `status=uploading` / `processing` and null `md_text` is a failed or in-flight upload, **not** missing content — the readable copy (often a Google Drive or OneDrive ingest of the same file) is what search returns. Trust search over a stuck metadata row.
 
 ## Tool cheat sheet
 
@@ -105,4 +105,4 @@ This skill doesn't touch documents or create new ones. Document upload happens t
 - Document text is OCR'd extraction. Numbers can be slightly off (e.g., $1,212.00 read as $1,212.OO). If an exact figure doesn't match, search the surrounding context instead.
 - Bank statements are usually long. Quote the relevant section; don't dump pages.
 - Receipts often carry a different vendor name than the QBO record ("AMZN MKTP" vs "Amazon"). Search by what's likely *in* the document.
-- The same document can exist several times — a manual upload plus one or more Google Drive copies. Search returns the readable, ingested copy; a row stuck at `status=uploading` with null `md_text` is just a failed upload, not missing content.
+- The same document can exist several times — a manual upload plus one or more Google Drive or OneDrive copies. Search returns the readable, ingested copy; a row stuck at `status=uploading` with null `md_text` is just a failed upload, not missing content.
