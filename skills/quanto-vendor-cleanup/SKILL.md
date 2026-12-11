@@ -36,7 +36,7 @@ For deactivation: explicit confirmation per vendor, never batch.
 
 #### Missing TIN / W9
 
-For 1099-eligible vendors (anyone paid > $600 in the tax year for services), QBO flags `Vendor1099 = true`. Cross-reference with vendors where `TaxIdentifier` is empty.
+For 1099-eligible vendors (paid for services at or over the year's 1099 threshold: $600 for payments made in 2025 or earlier, $2,000 for 2026; `quanto-year-end-1099-prep` has the full rule), QBO flags `Vendor1099 = true`. Cross-reference with vendors where `TaxIdentifier` is empty.
 
 For each:
 1. Show the vendor + YTD payment total
